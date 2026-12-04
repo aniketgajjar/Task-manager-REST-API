@@ -149,9 +149,47 @@ const updateTask = async (req, res) => {
     }
 }
 
+// Delete task
+
+const deleteTask = async (req, res) => {
+    try {
+        const {id} = req.params
+
+        if (!mongoose.Types.ObjectId.isValid(id) ) {
+            return res.status(400).json({
+                success : false, 
+                message : "Invalid Task ID"
+            })
+        }
+
+        const deleteTask = await Task.findByIdAndDelete(id)
+
+        if (!deleteTask) {
+            return res.status(400).json({
+                success : false, 
+                message : "Task NOT Found"
+            })
+        }
+
+        return res.status(200).json({
+            success : true, 
+            message : "Task Deleted Successfully", 
+            data : deleteTask
+        })
+    } catch (err) {
+        console.error("Delete Task Error:", err);
+
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error"
+        })
+    }
+} 
+
 module.exports = {
     createTask, 
     getAllTasks, 
     getTaskById, 
-    updateTask
+    updateTask, 
+    deleteTask
 }
