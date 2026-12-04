@@ -14,7 +14,10 @@ const createTask = async (req, res) => {
             message : "Task created successfully", 
             data : task
         })
-    } catch ({err}) {
+    } catch (err) {
+
+        console.log("Create Taks error : ", err)
+
         return res.status(500).json({
             success : false, 
             message : "internal server error"
@@ -23,6 +26,31 @@ const createTask = async (req, res) => {
 }
 
 
+// Get all task
+
+const getAllTasks = async (req, res) => {
+    try {
+        const tasks = await Task.find()
+
+        return res.status(200).json({
+            success : true, 
+            message : "Tasks retrieved successfully", 
+            count : tasks.length, 
+            data : tasks
+        })
+    } catch (err) {
+        console.error("Get All Tasks Error:", err);
+
+        return res.status(500).json({
+            success : false, 
+            message : "Internal server error!"
+        })
+    }
+}
+
+
+
 module.exports = {
-    createTask
+    createTask, 
+    getAllTasks
 }

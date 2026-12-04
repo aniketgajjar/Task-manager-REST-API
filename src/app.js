@@ -1,5 +1,5 @@
 const express = require('express');
-const { createTask } = require('./controllers/task.controller');
+const taskRouter = require("./routes/task.routes")
 const app = express();
 
 app.use(express.json())
@@ -12,5 +12,5 @@ app.get('/api/health', (req, res) => {
 })
 
 // task router
-app.use('/api/tasks', createTask)
+app.use('/api/tasks', taskRouter)
 module.exports = app
