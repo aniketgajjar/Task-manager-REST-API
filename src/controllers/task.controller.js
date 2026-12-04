@@ -86,8 +86,72 @@ const getTaskById = async (req, res) => {
     }
 }
 
+// update task
+
+const updateTask = async (req, res) => {
+    try {
+        const {id} = req.params
+        const { description, status} = req.body
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                success : false, 
+                message : "Invalid Task ID"
+            })
+        }
+
+        if (description === undefined && status === undefined) {
+            return res.status(400).json({
+                success : false, 
+                message : "Please provide description or status to update"
+            })
+        }
+
+        const updateData = {}
+
+        if (description !== undefined) {
+            updateData.description = description
+        }
+
+        if (status !== undefined) {
+            updateData.status = status
+        }
+
+        const updateTask = Task.findByIdAndUpdate(
+            id, 
+            updateData, 
+            {
+                new : true,
+                runValidators : true
+            }
+        )
+
+
+        if (!updateTask) {
+            return res.status(400).json({
+                success : false, 
+                message : "Task NOT Found"
+            })
+        }
+
+        return res.status(200).json({
+            success : true, 
+            message : "Task Updated Successfully", 
+            data : updateData
+        })
+    } catch (err) {
+        console.error("Update Task Error:", err);        
+
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error"
+        });
+    }
+}
+
 module.exports = {
     createTask, 
     getAllTasks, 
-    getTaskById
+    getTaskById, 
+    updateTask
 }
