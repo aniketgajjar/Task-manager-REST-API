@@ -31,7 +31,37 @@ const createTask = async (req, res) => {
 
 const getAllTasks = async (req, res) => {
     try {
-        const tasks = await Task.find()
+
+        const { status, completed} = req.query
+
+        const filter = {}
+
+        if (status !== undefined) {
+            const allowedStatues = [
+                "TODO", 
+                "IN_PROGRESS", 
+                "DONE"
+            ]
+
+            if (!allowedStatues.includes(status)) {
+                return res.status(400).json({
+                    success : false, 
+                    message : "Invalid status: use TODO, IN_PROGRESS, DONE"
+                })
+            }
+
+            filter.status = status
+        }
+
+        if (completed === "true") {
+            filter.status = "DONE"
+        } else {
+            filter.status = {
+                $in : ["TODO", "IN_PROGRESS"]
+            }
+        }
+
+        const tasks = await Task.find(filter)
 
         return res.status(200).json({
             success : true, 
