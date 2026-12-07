@@ -1,13 +1,12 @@
 const errorMiddleware = (err, req, res, next) => {
-    console.error("API ERROR: ", err);
+  console.error("API ERROR: ", err);
 
-    const statusCode = err.statusCode || 500
+  const statusCode = err.statusCode || 500;
 
-    return res.status(statusCode).json({
-        success : false, 
-        message : err.message || "Internal Server Error"
-    })
-    
-}
+  return res.status(statusCode).json({
+    success: false,
+    message: err.message || "Internal Server Error",
+  });
+};
 
-module.exports = errorMiddleware
+module.exports = errorMiddleware;
