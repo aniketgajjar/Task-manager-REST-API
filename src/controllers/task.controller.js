@@ -1,5 +1,6 @@
 const mongoose = require("mongoose")
 const Task = require("../models/task.model")
+const {sendError, sendSuccess} = require("../utils/response")
 
 const createTask = async (req, res) => {
     try {
@@ -10,19 +11,23 @@ const createTask = async (req, res) => {
             status
         })
 
-        return res.status(201).json({
-            success : true, 
-            message : "Task created successfully", 
-            data : task
-        })
+        return sendSuccess(
+            res, 
+            201, 
+            "Task created successfully", 
+            {
+                task
+            }
+        )
     } catch (err) {
 
         console.log("Create Task error : ", err)
 
-        return res.status(500).json({
-            success : false, 
-            message : "internal server error"
-        })
+        return sendError(
+            res, 
+            500, 
+            "Internal server error"
+        )
     }
 }
 
@@ -44,31 +49,41 @@ const getAllTasks = async (req, res) => {
             ]
 
             if (!allowedStatues.includes(status)) {
-                return res.status(400).json({
-                    success : false, 
-                    message : "Invalid status: use TODO, IN_PROGRESS, DONE"
-                })
+                return sendError(
+                    res, 
+                    400, 
+                    "Invalid Task Status"
+                )
             }
 
             filter.status = status
         }
 
-        if (completed === "true") {
-            filter.status = "DONE"
-        } else {
-            filter.status = {
-                $in : ["TODO", "IN_PROGRESS"]
+        if (completed !== undefined) {
+            if (completed !== "true" && completed !== "false") {
+                return sendError(
+                    res,
+                    400,
+                    "Completed must be true or false"
+                );
             }
+
+            filter.status = completed === "true"
+                ? "DONE"
+                : { $in: ["TODO", "IN_PROGRESS"] };
         }
 
         const tasks = await Task.find(filter)
 
-        return res.status(200).json({
-            success : true, 
-            message : "Tasks retrieved successfully", 
-            count : tasks.length, 
-            data : tasks
-        })
+        return sendSuccess(
+            res,
+            200,
+            "Tasks retrieved successfully",
+            {
+                count: tasks.length,
+                tasks
+            }
+        )
     } catch (err) {
         console.error("Get All Tasks Error:", err);
 
@@ -86,26 +101,31 @@ const getTaskById = async (req, res) => {
         const {id} = req.params
 
         if(!mongoose.Types.ObjectId.isValid(id)) {
-            return res.status(400).json({
-                success : false, 
-                message : "Invalid Task ID"
-            })
+            return sendError(
+                res, 
+                400, 
+                "Invalid Task ID"
+            )
         }
 
         const task = await Task.findById(id)
 
         if(!task) {
-            return res.status(400).json({
-                success : false, 
-                message : "Task is NOT Found"
-            })
+            return sendError(
+                res, 
+                400, 
+                "Task is NOT Found"
+            )
         }
 
-        return res.status(200).json({
-            success : true, 
-            message : "Task retrieved successfully",
-            data : task
-        })
+        return sendSuccess (
+            res,
+            200, 
+            "Task retrieved successfully", 
+            {
+                task
+            }
+        )
     } catch (err) {
         console.error("Get Task By ID Error:", err);
 
@@ -124,17 +144,19 @@ const updateTask = async (req, res) => {
         const { description, status} = req.body
 
         if (!mongoose.Types.ObjectId.isValid(id)) {
-            return res.status(400).json({
-                success : false, 
-                message : "Invalid Task ID"
-            })
+            return sendError(
+                res, 
+                400, 
+                "Invalid Task ID"
+            )
         }
 
         if (description === undefined && status === undefined) {
-            return res.status(400).json({
-                success : false, 
-                message : "Please provide description or status to update"
-            })
+            return sendError(
+                res, 
+                500, 
+                "Please provide description or status to update"
+            )
         }
 
         const updateData = {}
@@ -158,24 +180,30 @@ const updateTask = async (req, res) => {
 
 
         if (!updateTask) {
-            return res.status(400).json({
-                success : false, 
-                message : "Task NOT Found"
-            })
+            return 
+            sendError(
+                res, 
+                400, 
+                "Task NOT FOund"
+            )
         }
 
-        return res.status(200).json({
-            success : true, 
-            message : "Task Updated Successfully", 
-            data : updateData
-        })
+        return sendSuccess (
+            res, 
+            200, 
+            "Task Updated Successfully", 
+            {
+                updateData
+            }
+        )
     } catch (err) {
         console.error("Update Task Error:", err);        
 
-        return res.status(500).json({
-            success: false,
-            message: "Internal server error"
-        });
+        return sendError (
+            res, 
+            500, 
+            "Internal server error"
+        )
     }
 }
 
@@ -186,33 +214,39 @@ const deleteTask = async (req, res) => {
         const {id} = req.params
 
         if (!mongoose.Types.ObjectId.isValid(id) ) {
-            return res.status(400).json({
-                success : false, 
-                message : "Invalid Task ID"
-            })
+            return rendError (
+                res, 
+                400, 
+                "Invalid Task ID"
+            )
         }
 
         const deleteTask = await Task.findByIdAndDelete(id)
 
         if (!deleteTask) {
-            return res.status(400).json({
-                success : false, 
-                message : "Task NOT Found"
-            })
+            return sendError(
+                res, 
+                400, 
+                "Task NOT Found"
+            )
         }
 
-        return res.status(200).json({
-            success : true, 
-            message : "Task Deleted Successfully", 
-            data : deleteTask
-        })
+        return sendSuccess (
+            res, 
+            200, 
+            "Task Deleted Successfully", 
+            {
+                deleteTask
+            }
+        )
     } catch (err) {
         console.error("Delete Task Error:", err);
 
-        return res.status(500).json({
-            success: false,
-            message: "Internal server error"
-        })
+        return sendSuccess (
+            res, 
+            500, 
+            "Internal Server Error"
+        )
     }
 } 
 
